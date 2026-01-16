@@ -12,7 +12,7 @@ Social Media is full of toxicity. Standard AI models often find it difficult to 
 
 * **Context-aware AI:** Trained (via prompting) to understand Nigerian Pidgin and cultural context 
 * **Smart Verdicts:** Classifies post as "SAFE" or "TOXIC" with reasons in Pidgin.
-* **Clean UI:** Minimalist "Dark Mode" interface with a focus on usability.
+
 
 ## Tech Stack
 
@@ -24,8 +24,8 @@ Social Media is full of toxicity. Standard AI models often find it difficult to 
 
 1.  **Clone the Repo**
     ```bash
-    git clone [https://github.com/tomkinsx/kind-social-v1.git](https://github.com/tomkinsx/kind-social-v1.git)
-    cd kind-social-v1
+    git clone [https://github.com/tomkinsx/kind_social_v1](https://github.com/tomkinsx/kind_social_v1.git)
+    cd kind_social_v1
     ```
 
 2.  **Install Dependencies**
