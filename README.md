@@ -15,7 +15,7 @@ Social Media is full of toxicity, but standard AI models often fail to understan
 ## 🚀 What's New in v1.1?
 We have moved from a simple text checker to a full-stack prototype:
 
-* **📱 Social Feed UI:** A realistic feed featuring mock personas like *Musa.py*, *Nneka The Chef*, and *Village People*.
+* **📱 Social Feed UI:** A realistic feed featuring mock personas like *Chinedu FX*, *Sade Explorer*, and *Chef Nneka*.
 * **🛡️ Toxicity Filter:** Context-aware AI (Gemini Flash) that detects insults, sarcasm, and "Agbero" (street) language.
 * **🗄️ SQLite Database:** Automatically logs user inputs and AI predictions to build a dataset for future fine-tuning.
 
