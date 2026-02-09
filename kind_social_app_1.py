@@ -2,10 +2,39 @@ import streamlit as st
 import google.generativeai as genai
 import os
 from dotenv import load_dotenv
+import database
 import time
 import concurrent.futures
 
-st.set_page_config(page_title="Kind Social V1.0", page_icon="🤝")
+def format_count(num):
+    if num >= 1_000_000:
+       return f"{num/1_000_000:.1f}M".replace('.0', "")
+    elif num >= 1_000:
+        return f"{num/1_000:.1f}K".replace('.0', "")
+    else:
+        return str(num)
+
+
+posts = [
+{"name": "Chef Nneka", "handle": "@nneka_cooks", "time": "15m", "text": "Jollof rice without plantain is like HTML without CSS. Ugly. 🍛", "avatar": "👩🏾‍🍳", "likes":1000, "shares":50},
+{"name": "Chinedu FX", "handle": "@chinedu_codes", "time": "30m", "text": "Just deployed my first app using Streamlit and Gemini AI! Feeling like a true Naija tech boss! 💻🚀", "avatar": "👨🏾‍💻", "likes":1500, "shares":20},
+{"name": "Aisha Ibrahim", "handle": "@aisha_verses", "time": "1h", "text": "In the heart of Lagos, dreams take flight, under the moon's gentle light. 🌙✨ #NaijaNights", "avatar": "👩🏾‍🎤", "likes":400, "shares":20},
+{"name": "Tunde Bolaji", "handle": "@tunde_laughs", "time": "2h", "text": "Why did the jollof rice go to therapy? Because it couldn't handle the 'beef' with the stew! 😂🍲", "avatar": "👨🏾‍🎤", "likes":10000, "shares":2374},
+{"name": "Sade Explorer", "handle": "@sade_explores", "time": "3h", "text": "From the bustling streets of Lagos to the serene beaches of Calabar, Nigeria is a treasure trove of beauty. 🌍🇳🇬 #Wanderlust", "avatar": "👩🏾‍✈️", "likes":30465, "shares":3538},
+]
+
+st.set_page_config(page_title="Kind Social V1.1", page_icon="😉")
+
+if 'last_user_input' not in st.session_state:
+    st.session_state['last_user_input'] = ""
+
+if 'last_prediction' not in st.session_state:
+    st.session_state['last_prediction'] = None
+
+if 'show_feedback' not in st.session_state:
+    st.session_state['show_feedback'] = False
+
+database.init_db()
 
 load_dotenv()
 api_key = os.getenv("GEMINI_API_KEY")
@@ -58,7 +87,7 @@ def analyze_comment(comment):
         except Exception as e:
             print(f"--- Attempt {attempt + 1} failed. Error: {e}")
             if attempt < max_retries - 1:
-                time.sleep(2) # Wait 2 seconds before trying again
+                time.sleep(2) 
             else:
                 return f"Network Error: Connection too weak. Please try again later. (Error: {e})"
     response = model.generate_content(prompt)
@@ -82,10 +111,11 @@ st.markdown(
 
 st.write("### ✍️ Draft a Post")
 user_input = st.text_area(
-    label="label_hidden", # This hides the tiny default label so we can use our own header
+    label="label_hidden",
     label_visibility="collapsed",
     height=100, 
-    placeholder="Wetin dey your mind?..."
+    placeholder="Wetin dey your mind?...",
+    max_chars=200
 )
 
 if st.button("Make We Judge", type="primary"):
@@ -107,10 +137,14 @@ if st.button("Make We Judge", type="primary"):
             while not future.done():
                 message = loading_texts[idx % len(loading_texts)]
                 status_box.info(f"⏳ {message}")
-                time.sleep(2.5)
+                time.sleep(15)
                 idx += 1
             
             result = future.result()
+
+            st.session_state['last_user_input'] = user_input
+            st.session_state['last_prediction'] = result
+            st.session_state['show_feedback'] = True
 
             status_box.empty()
 
@@ -119,11 +153,81 @@ if st.button("Make We Judge", type="primary"):
             else:
                 st.success(result, icon="✅")
 
+if st.session_state['show_feedback']:
+    st.write("---")
+    st.markdown("Was this judgment correct?")
+
+    col1, col2 = st.columns(2)
+    with col1:
+        if st.button("E correct"):
+            database.insert_feedback(st.session_state['last_user_input'], 
+                st.session_state['last_prediction'], 
+                1)
+            st.toast("Thanks for your feedback!", icon="✅")
+
+            st.session_state['show_feedback'] = False
+            st.rerun()
+
+    with col2:
+        if st.button("E wrong"):
+            database.insert_feedback(st.session_state['last_user_input'], 
+                st.session_state['last_prediction'], 
+                0)
+            st.toast("Sorry for the wrong feedback!", icon="❌")
+
+            st.session_state['show_feedback'] = False
+            st.rerun()
+st.markdown("---")
+st.subheader("Recent posts for Kind Social")
+
+for post in posts:
+    with st.container(border=True):
+        col1, col2 = st.columns([1,6])
+        with col1:
+            st.markdown(f"<h1 style='text-align: center; margin: 0;'>{post['avatar']}</h1>", unsafe_allow_html=True)
+        with col2:
+            st.markdown(f"**{post['name']}** <span style='color:gray; font-size:14px;'> • {post['time']}</span>", unsafe_allow_html=True)
+            st.write(post['text'])
+            st.caption(f"❤️ {format_count(post['likes'])} &nbsp;&nbsp; 🔁 {format_count(post['shares'])} &nbsp;&nbsp; 💬 Reply", unsafe_allow_html=True)
+
+query_params = st.query_params
+if "mode"  in query_params and query_params["mode"] == "superuser":
+    with st.sidebar:
+        st.header("🔐 Admin Panel - Recent Logs")
+        admin_pass = st.text_input("Enter Admin Password", type="password")
+        correct_password = os.getenv("ADMIN_PASSWORD")
+
+        if admin_pass ==correct_password:
+            st.success("Access Granted! Welcome, Admin.")
+    
+            if st.checkbox("Show Recent Logs"):
+                st.write("Recent Feedback:")
+                logs = database.fetch_recent_logs()
+
+                if logs:
+                    st.dataframe(logs)
+                else:
+                    st.info("No feedback yet.")
+
+            if st.button("Download CSV"):
+                all_logs = database.fetch_all_logs()
+
+                import pandas as pd
+                df = pd.DataFrame(all_logs, columns=["ID", "User Input", "Prediction", "Correct?", "Timestamp"])
+                csv = df.to_csv(index=False).encode('utf-8')
+
+                st.download_button(
+                    label="Download",
+                    data=csv,
+                    file_name = "kind_social_feedback_logs.csv",
+                    mime="text/csv"
+                )
+
 
 st.markdown(
     """
     <div style='text-align: center; margin-top: 50px; color: #666; font-size: 12px;'>
-        <p>Kind Social v1.0 • Powered by Gemini AI</p>
+        <p>Kind Social v1.1 • Powered by Gemini AI</p>
     </div>
     """,
     unsafe_allow_html=True
