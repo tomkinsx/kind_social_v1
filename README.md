@@ -1,30 +1,35 @@
-# Kind Social v1.0
+# Kind Social v1.1 
 
 **The Non-Toxic Social Platform for Nigerian Conversations.**
 
-Streamlit app (https://kindsocial.streamlit.app/)
+🔗 **Live Demo:** https://kindsocial.streamlit.app/
 
 ## The Problem
+Social Media is full of toxicity, but standard AI models often fail to understand **Nigerian Pidgin** context.
 
-Social Media is full of toxicity. Standard AI models often find it difficult to distinguish between a banter in Pigdin (Nigerian English spoken with a mix of indigeneous languages) and a toxic statement because Pidgin deals with context. "You dey craze" may be a friendly banter and "Thunder fire you" may be toxic. 
+* *"You dey craze"* might be friendly banter between friends. 🤝
+* *"Thunder fire you"* is definitely a curse. ⚡
 
-## Key Features (v1.0)
+**Kind Social** bridges this gap. It is a social media simulator powered by an AI that understands the nuance of "Wetin dey sup" vs "Wetin dey worry you."
 
-* **Context-aware AI:** Trained (via prompting) to understand Nigerian Pidgin and cultural context 
-* **Smart Verdicts:** Classifies post as "SAFE" or "TOXIC" with reasons in Pidgin.
+## 🚀 What's New in v1.1?
+We have moved from a simple text checker to a full-stack prototype:
 
+* **📱 Social Feed UI:** A realistic feed featuring mock personas like *Musa.py*, *Nneka The Chef*, and *Village People*.
+* **🛡️ Toxicity Filter:** Context-aware AI (Gemini Flash) that detects insults, sarcasm, and "Agbero" (street) language.
+* **🗄️ SQLite Database:** Automatically logs user inputs and AI predictions to build a dataset for future fine-tuning.
 
-## Tech Stack
-
-* **Frontend:** Streamlit
-* **Engine:** Google Gemini API (Flash Model)
-* **Language(s):** Python 3.10+
+## 🛠️ Tech Stack
+* **Frontend:** Streamlit (Python)
+* **AI Engine:** Google Gemini API
+* **Database:** SQLite3 (Built-in)
+* **Data Handling:** Pandas (For Admin CSV Export)
 
 ## 💻 How to Run Locally
 
 1.  **Clone the Repo**
     ```bash
-    git clone [https://github.com/tomkinsx/kind_social_v1](https://github.com/tomkinsx/kind_social_v1.git)
+    git clone [https://github.com/tomkinsx/kind_social_v1.git](https://github.com/tomkinsx/kind_social_v1.git)
     cd kind_social_v1
     ```
 
@@ -33,18 +38,28 @@ Social Media is full of toxicity. Standard AI models often find it difficult to 
     pip install -r requirements.txt
     ```
 
-3.  **Set up API Key**
-    * Create a `.env` file in the root folder.
-    * Add your Gemini Key: `GEMINI_API_KEY=your_key_here`
+3.  **Set up Environment Variables**
+    Create a `.env` file in the root folder and add your secrets:
+    ```ini
+    GOOGLE_API_KEY=your_gemini_key_here
+    ADMIN_PASSWORD=your_secret_password_here
+    ```
 
 4.  **Run the App**
     ```bash
     streamlit run kind_social_app_1.py
     ```
 
-## 🤝 Contributing
-This is **Version 1.0**.
-Upcoming features for V1.1 include:
-* SQLite Database Integration 🗄️
-* Admin Dashboard 📊
-* Bot Simulation Mode 🤖
+## 🕵🏾‍♂️ Accessing the Admin Panel
+The Admin Dashboard is hidden from regular users. To access it:
+1.  Add `/?mode=superuser` to the end of your URL (e.g., `http://localhost:8501/?mode=superuser`).
+2.  Enter the **Admin Password** defined in your `.env` file.
+3.  View logs or download the dataset as CSV.
+
+## 🔮 Roadmap (v2.0)
+* **Custom Model:** Fine-tuning DistilBERT on the collected SQLite dataset.
+* **Offline Mode:** Removing dependency on the Gemini API.
+* **User Interaction:** Enabling real Likes and Comments on the feed.
+
+---
+*Built by Uwais Abdulsalam.*
