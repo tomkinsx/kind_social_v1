@@ -1,4 +1,4 @@
-# Kind Social v1.1 
+# Kind Social v1.2 
 
 **The Non-Toxic Social Platform for Nigerian Conversations.**
 
@@ -12,17 +12,17 @@ Social Media is full of toxicity, but standard AI models often fail to understan
 
 **Kind Social** bridges this gap. It is a social media simulator powered by an AI that understands the nuance of "Wetin dey sup" vs "Wetin dey worry you."
 
-## 🚀 What's New in v1.1?
-We have moved from a simple text checker to a full-stack prototype:
+## 🚀 What's New in v1.2?
+We have moved from a simple SQLite database to a PostgreSQL to deal with Streamlit's ephemeral system that causes SQLite data to after shutting down:
 
 * **📱 Social Feed UI:** A realistic feed featuring mock personas like *Chinedu FX*, *Sade Explorer*, and *Chef Nneka*.
 * **🛡️ Toxicity Filter:** Context-aware AI (Gemini Flash) that detects insults, sarcasm, and "Agbero" (street) language.
-* **🗄️ SQLite Database:** Automatically logs user inputs and AI predictions to build a dataset for future fine-tuning.
+* **🗄️ Neon Database:** Automatically logs user inputs and AI predictions to build a dataset for future fine-tuning.
 
 ## 🛠️ Tech Stack
 * **Frontend:** Streamlit (Python)
 * **AI Engine:** Google Gemini API
-* **Database:** SQLite3 (Built-in)
+* **Database:** NeonDB (Free Tier)
 * **Data Handling:** Pandas (For Admin CSV Export)
 
 ## 💻 How to Run Locally
@@ -43,6 +43,7 @@ We have moved from a simple text checker to a full-stack prototype:
     ```ini
     GOOGLE_API_KEY=your_gemini_key_here
     ADMIN_PASSWORD=your_secret_password_here
+    DATABASE_URL=your_secret_password_here
     ```
 
 4.  **Run the App**

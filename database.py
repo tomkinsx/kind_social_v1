@@ -1,64 +1,64 @@
-import sqlite3
-from datetime import datetime
-from unicodedata import name
+import os
+import psycopg2
+from dotenv import load_dotenv
 
-DB_NAME = 'kind_social.db'
+load_dotenv()
 
 def get_connection():
-    return sqlite3.connect(DB_NAME)
+    return psycopg2.connect(os.getenv("DATABASE_URL"))
+
 
 def init_db():
-    conn = get_connection()
-    c = conn.cursor()
-    c.execute('''
-        CREATE TABLE IF NOT EXISTS feedback_logs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_input TEXT,
-            ai_prediction TEXT,
-            is_correct INTEGER,
-            timestamp TEXT
-            )
-        ''')
-    conn.commit()
-    conn.close()
+    try:
+        with get_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute('''
+                    CREATE TABLE IF NOT EXISTS feedback_logs (
+                        id SERIAL PRIMARY KEY,
+                        user_input TEXT NOT NULL,
+                        ai_prediction TEXT NOT NULL,
+                        is_correct BOOLEAN NOT NULL,
+                        timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    )
+                ''')
+                print("✅ Database initialized successfully!")
+    except Exception as e:
+        print(f"Error initializing database: {e}")
 
 def insert_feedback(user_input, ai_prediction, is_correct):
-    conn = get_connection()
-    c = conn.cursor()
-    current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    c.execute('''
-        INSERT INTO feedback_logs (user_input, ai_prediction, is_correct, timestamp)
-        VALUES (?, ?, ?, ?)
-        ''', (user_input, ai_prediction, is_correct, current_time)
-        )
-    conn.commit()
-    conn.close()
+    try:
+        with get_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute('''
+                    INSERT INTO feedback_logs (user_input, ai_prediction, is_correct)
+                    VALUES (%s, %s, %s)
+                ''', (user_input, ai_prediction, is_correct))
+                conn.commit()
+    except Exception as e:
+        print(f"❌ Error inserting feedback: {e}")
 
 def fetch_recent_logs():
-    conn = get_connection()
-    c = conn.cursor()
-    c.execute('SELECT * FROM feedback_logs ORDER BY id DESC LIMIT 50')
-    rows = c.fetchall()
-    conn.close()
-    return rows
+    try:
+        with get_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("""
+                    SELECT * FROM feedback_logs 
+                    ORDER BY id DESC 
+                    LIMIT 50
+                """)
+                rows = cur.fetchall()
+                return rows
+    except Exception as e:
+        print(f"Error fetching logs: {e}")
+        return []
 
 def fetch_all_logs():
-     conn = get_connection()
-     c = conn.cursor()
-     c.execute('SELECT * FROM feedback_logs ORDER BY id DESC')
-     rows = c.fetchall()
-     conn.close()
-     return rows
-
-if __name__ == "__main__":
-        print("🛠️  STARTING DATABASE TEST...")
-        init_db()
-        insert_feedback("You dey whine me?", "Safe", 1)
-        conn = get_connection()
-        c = conn.cursor()
-        c.execute('SELECT * FROM feedback_logs')
-        rows = c.fetchall()
-        conn.close()
-
-        print(f"📊 Total Logs found: {len(rows)}")
-        print(f"📝 Latest Log: {rows[-1]}")
+    try:
+        with get_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT * FROM feedback_logs ORDER BY id ASC")
+                rows = cur.fetchall()
+                return rows
+    except Exception as e:
+        print(f"❌ Error fetching all logs: {e}")
+        return []

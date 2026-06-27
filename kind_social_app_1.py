@@ -23,7 +23,7 @@ posts = [
 {"name": "Sade Explorer", "handle": "@sade_explores", "time": "3h", "text": "From the bustling streets of Lagos to the serene beaches of Calabar, Nigeria is a treasure trove of beauty. 🌍🇳🇬 #Wanderlust", "avatar": "👩🏾‍✈️", "likes":30465, "shares":3538},
 ]
 
-st.set_page_config(page_title="Kind Social V1.1", page_icon="😉")
+st.set_page_config(page_title="Kind Social V1.2", page_icon="😉")
 
 if 'last_user_input' not in st.session_state:
     st.session_state['last_user_input'] = ""
@@ -34,7 +34,7 @@ if 'last_prediction' not in st.session_state:
 if 'show_feedback' not in st.session_state:
     st.session_state['show_feedback'] = False
 
-database.init_db()
+
 
 load_dotenv()
 api_key = os.getenv("GEMINI_API_KEY")
@@ -76,7 +76,7 @@ def analyze_comment(comment):
     Verdict: [SAFE / TOXIC]
     Reason: [A short, witty sentence in Nigerian English explaining why. Use emojis.]
     """
-    max_retries = 3
+    max_retries = 1
     for attempt in range(max_retries):
         try:
             print(f"--- Attempt {attempt + 1} of {max_retries}...")
@@ -87,11 +87,10 @@ def analyze_comment(comment):
         except Exception as e:
             print(f"--- Attempt {attempt + 1} failed. Error: {e}")
             if attempt < max_retries - 1:
-                time.sleep(2) 
+                time.sleep(1) 
             else:
                 return f"Network Error: Connection too weak. Please try again later. (Error: {e})"
-    response = model.generate_content(prompt)
-    return response.text
+    
 
 st.markdown(
     """
@@ -125,9 +124,9 @@ if st.button("Make We Judge", type="primary"):
         status_box = st.empty()
 
         loading_texts = [
-            "Consulting the Ancestors... 🧘🏾‍♂️",
-            "Abeg wait, village people dey enter the matter... 🛖",
-            "Sorry please, network dey do anyhow... 🕯️"
+            "Loading.",
+            "Loading..",
+            "Loading...",
         ]
 
         with concurrent.futures.ThreadPoolExecutor() as executor:
@@ -137,7 +136,7 @@ if st.button("Make We Judge", type="primary"):
             while not future.done():
                 message = loading_texts[idx % len(loading_texts)]
                 status_box.info(f"⏳ {message}")
-                time.sleep(15)
+                time.sleep(0.1)
                 idx += 1
             
             result = future.result()
@@ -162,7 +161,7 @@ if st.session_state['show_feedback']:
         if st.button("E correct"):
             database.insert_feedback(st.session_state['last_user_input'], 
                 st.session_state['last_prediction'], 
-                1)
+                True)
             st.toast("Thanks for your feedback!", icon="✅")
 
             st.session_state['show_feedback'] = False
@@ -172,7 +171,7 @@ if st.session_state['show_feedback']:
         if st.button("E wrong"):
             database.insert_feedback(st.session_state['last_user_input'], 
                 st.session_state['last_prediction'], 
-                0)
+                False)
             st.toast("Sorry for the wrong feedback!", icon="❌")
 
             st.session_state['show_feedback'] = False
@@ -197,7 +196,7 @@ if "mode"  in query_params and query_params["mode"] == "superuser":
         admin_pass = st.text_input("Enter Admin Password", type="password")
         correct_password = os.getenv("ADMIN_PASSWORD")
 
-        if admin_pass ==correct_password:
+        if correct_password and admin_pass == correct_password:
             st.success("Access Granted! Welcome, Admin.")
     
             if st.checkbox("Show Recent Logs"):
@@ -205,15 +204,17 @@ if "mode"  in query_params and query_params["mode"] == "superuser":
                 logs = database.fetch_recent_logs()
 
                 if logs:
-                    st.dataframe(logs)
+                    import pandas as pd
+                    df = pd.DataFrame(logs, columns=["ID", "User Input", "Prediction", "Is_correct?", "Timestamp"])
+                    st.dataframe(df)
                 else:
-                    st.info("No feedback yet.")
+                    st.info("No data available yet.")
 
             if st.button("Download CSV"):
                 all_logs = database.fetch_all_logs()
 
                 import pandas as pd
-                df = pd.DataFrame(all_logs, columns=["ID", "User Input", "Prediction", "Correct?", "Timestamp"])
+                df = pd.DataFrame(all_logs, columns=["ID", "User Input", "Prediction", "Is_correct?", "Timestamp"])
                 csv = df.to_csv(index=False).encode('utf-8')
 
                 st.download_button(
@@ -227,7 +228,7 @@ if "mode"  in query_params and query_params["mode"] == "superuser":
 st.markdown(
     """
     <div style='text-align: center; margin-top: 50px; color: #666; font-size: 12px;'>
-        <p>Kind Social v1.1 • Powered by Gemini AI</p>
+        <p>Kind Social v1.2 • Powered by Gemini AI</p>
     </div>
     """,
     unsafe_allow_html=True
